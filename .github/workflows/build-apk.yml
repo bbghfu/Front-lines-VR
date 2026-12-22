@@ -22,7 +22,7 @@ jobs:
           distribution: temurin
           java-version: 17
 
-            - name: Extract project
+                  - name: Extract project
         run: unzip FrontlineVR-Android-Project.zip
 
       - name: Set up Android SDK
