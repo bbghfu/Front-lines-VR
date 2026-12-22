@@ -1,0 +1,54 @@
+name: Build Frontline VR APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download project
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Set up Android
+        uses: android-actions/setup-android@v3
+
+      - name: Extract project
+        run: |
+          unzip FrontlineVR-Android-Project.zip
+
+      - name: Install dependencies
+        working-directory: FrontlineVR-Android
+        run: npm install
+
+      - name: Create Android project
+        working-directory: FrontlineVR-Android
+        run: npx cap add android
+
+      - name: Sync project
+        working-directory: FrontlineVR-Android
+        run: npx cap sync android
+
+      - name: Build APK
+        working-directory: FrontlineVR-Android/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Frontline-VR-APK
+          path: FrontlineVR-Android/android/app/build/outputs/apk/debug/app-debug.apk   
